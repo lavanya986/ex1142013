@@ -1,0 +1,585 @@
+14.  mkdir lab14-jacoco
+cd lab14-jacoco
+
+mvn archetype:generate -DgroupId=SimpleCalculator -DartifactId=lab14-jacoco -DarchetypeArtifactId=maven-archetype-quickstart -DinteractiveMode=false
+cd lab14-jacoco
+
+lab14-jacoco/
+ ├── src/main/java/SimpleCalculator/Calculator.java
+ ├── src/test/java/SimpleCalculator/CalculatorTest.java
+ └── pom.xml
+
+mvn clean test
+
+mvn clean verify
+
+target/site/jacoco/index.html
+
+(optional)
+git init
+git add .
+git commit -m "Lab14: JaCoCo coverage setup"
+git remote add origin https://github.com/YOUR-USERNAME/lab14-jacoco.git
+git branch -M main
+git push -u origin main
+
+
+
+11.
+
+java -version
+mvn -version
+git --version
+
+
+mvn archetype:generate \
+-DgroupId=com.devops.lab \
+-DartifactId=lab11-junit \
+-DarchetypeArtifactId=maven-archetype-quickstart \
+-DinteractiveMode=false
+cd lab11-junit
+
+lab11-junit/
+ ├── src/main/java/com/devops/lab/Calculator.java
+ ├── src/test/java/com/devops/lab/CalculatorTest.java
+ └── pom.xml
+
+mvn clean test
+
+git init
+git add .
+git commit -m "Initial commit with Java app and JUnit tests"
+git remote add origin <your-github-repo-url>
+git branch -M main
+git push -u origin main
+
+
+Install Plugins
+Go to Manage Jenkins → Plugins
+Ensure installed:
+Git Plugin
+Maven Integration Plugin
+Pipeline Plugin
+JUnit Plugin
+
+Configure Tools
+Manage Jenkins → Global Tool Configuration
+JDK: Name JDK17, path to Java 17
+Maven: Name Maven3, install automatically or provide path
+
+Create Jenkins Pipeline Job
+Click New Item → Pipeline → OK
+Name: Lab-11-Java-JUnit
+
+Step 9: Add Jenkinsfile
+
+Create Jenkinsfile in project root:
+
+pipeline {
+    agent any
+    tools {
+        jdk 'JDK17'
+        maven 'Maven3'
+    }
+    stages {
+        stage('Checkout') {
+            steps {
+                git '<your-github-repo-url>'
+            }
+        }
+        stage('Build') {
+            steps {
+                sh 'mvn clean compile'
+            }
+        }
+        stage('Test') {
+            steps {
+                sh 'mvn test'
+            }
+        }
+    }
+    post {
+        always {
+            junit '**/target/surefire-reports/*.xml'
+        }
+    }
+}
+
+
+Configure Pipeline in Jenkins
+Pipeline → Definition → Pipeline script from SCM
+SCM: Git
+Repository URL: <your-github-repo-url>
+Branch: main
+Script Path: Jenkinsfile
+Save
+
+Step 11: Run Build
+Click Build Now
+Observe stages:
+Checkout
+Build
+Test
+
+Expected: BUILD SUCCESSStep 12: View Test Reports
+Click build → Test Result
+You should see 3 tests, 0 failures
+
+Step 13: Validate Failure Scenario
+Modify Calculator.java (break add()):
+return a + b + 1;
+
+12.
+
+mvn archetype:generate
+
+GroupId: com.devops.lab
+ArtifactId: lab12-maven
+cd lab12-maven
+
+mvn clean test
+
+git init
+git add .
+git commit -m "Maven project"
+git push
+
+Step 7: Jenkins Setup
+Install plugins:
+Git
+Maven
+JUnit
+Configure:
+JDK 17
+Maven
+
+Step 8: Create Pipeline Job
+New Item → Pipeline
+Select: Pipeline from SCM
+Add Git repo
+
+
+Step 9: Add Jenkinsfile
+pipeline {
+ agent any
+ tools {
+  jdk 'JDK17'
+  maven 'Maven3'
+ }
+ stages {
+  stage('Checkout') {
+   steps {
+    git '<repo-url>'
+   }
+  }
+  stage('Build & Test') {
+   steps {
+    sh 'mvn clean test'
+   }
+  }
+ }
+ post {
+  always {
+   junit '**/target/surefire-reports/*.xml'
+  }
+ }
+}
+
+
+Step 10: Run
+
+👉 Click Build Now
+
+✔ You will see:
+
+Build SUCCESS
+Test report in Jenkins
+
+
+PART B – Gradle Project (Simple Steps)
+🔹 Step 1: Create Project
+gradle init
+
+Choose:
+
+Java
+JUnit
+Name: lab12-gradle
+🔹 Step 2: Check build.gradle
+dependencies {
+ testImplementation 'org.junit.jupiter:junit-jupiter:5.10.0'
+}
+
+test {
+ useJUnitPlatform()
+}
+🔹 Step 3: Add Java Class
+public class Calculator {
+ public int subtract(int a, int b) {
+  return a - b;
+ }
+}
+🔹 Step 4: Add Test
+@Test
+void testSubtract() {
+ assertEquals(5, calculator.subtract(10,5));
+}
+🔹 Step 5: Run Locally
+./gradlew test
+
+✔ Check reports:
+
+build/test-results/test
+🔹 Step 6: Push to Git
+git init
+git add .
+git commit -m "Gradle project"
+git push
+🔹 Step 7: Jenkins Setup
+Add JDK 17
+(Gradle optional if using wrapper)
+🔹 Step 8: Create Pipeline Job
+🔹 Step 9: Add Jenkinsfile
+pipeline {
+ agent any
+ tools {
+  jdk 'JDK17'
+ }
+ stages {
+  stage('Checkout') {
+   steps {
+    git '<repo-url>'
+   }
+  }
+  stage('Build & Test') {
+   steps {
+    sh './gradlew clean test'
+   }
+  }
+ }
+ post {
+  always {
+   junit '**/build/test-results/test/*.xml'
+  }
+ }
+}
+🔹 Step 10: Run
+
+👉 Click Build Now
+
+✔ Output:
+
+Tests executed
+Report shown in Jenkins
+🔴 Final Important Test (VERY IMPORTANT FOR VIVA)
+❌ Make test fail:
+assertEquals(100, calculator.subtract(10,5));
+
+👉 Push & run again
+
+✔ Result:
+
+Build = FAILED (RED)
+Shows Jenkins quality check
+
+
+13.
+✅ SIMPLE STEPS (Lab-13)
+🔹 Step 1: Create Maven Project
+mvn archetype:generate
+
+Fill:
+
+GroupId → com.devops.lab
+ArtifactId → lab13-junit
+cd lab13-junit
+🔹 Step 2: Add JUnit in pom.xml
+<dependencies>
+ <dependency>
+  <groupId>org.junit.jupiter</groupId>
+  <artifactId>junit-jupiter</artifactId>
+  <version>5.10.0</version>
+  <scope>test</scope>
+ </dependency>
+</dependencies>
+
+<build>
+ <plugins>
+  <plugin>
+   <groupId>org.apache.maven.plugins</groupId>
+   <artifactId>maven-surefire-plugin</artifactId>
+   <version>3.1.2</version>
+  </plugin>
+ </plugins>
+</build>
+
+✔ This enables:
+
+JUnit testing
+XML report generation
+🔹 Step 3: Create Java Class
+
+📄 Calculator.java
+
+public class Calculator {
+ public int add(int a, int b) {
+  return a + b;
+ }
+}
+🔹 Step 4: Create Test Case
+
+📄 CalculatorTest.java
+
+@Test
+void testAdd() {
+ assertEquals(10, calculator.add(5,5));
+}
+🔹 Step 5: Run Locally
+mvn clean test
+
+✔ Check reports:
+
+target/surefire-reports
+
+👉 If XML files present = SUCCESS ✅
+
+🔹 Step 6: Push to Git
+git init
+git add .
+git commit -m "JUnit project"
+git remote add origin <repo-url>
+git push -u origin main
+🔹 Step 7: Open Jenkins
+
+👉 Open in browser:
+
+http://localhost:8080
+🔹 Step 8: Install Plugins
+
+Go to:
+Manage Jenkins → Plugins
+
+Install:
+
+Git Plugin
+Maven Plugin
+JUnit Plugin
+Pipeline Plugin
+🔹 Step 9: Configure Tools
+
+Go to:
+Manage Jenkins → Global Tool Configuration
+
+Add:
+
+JDK → JDK17
+Maven → Maven3
+
+Save ✅
+
+🔹 Step 10: Create Pipeline Job
+Click New Item
+Name → Lab-13-JUnit
+Select → Pipeline
+Click OK
+🔹 Step 11: Add Jenkinsfile (VERY IMPORTANT)
+
+Create file in project root:
+
+pipeline {
+ agent any
+ tools {
+  jdk 'JDK17'
+  maven 'Maven3'
+ }
+ stages {
+  stage('Checkout') {
+   steps {
+    git '<repo-url>'
+   }
+  }
+  stage('Build & Test') {
+   steps {
+    sh 'mvn clean test'
+   }
+  }
+ }
+ post {
+  always {
+   junit '**/target/surefire-reports/*.xml'
+  }
+ }
+}
+
+👉 Commit & push again
+
+🔹 Step 12: Connect Jenkins to Git
+
+In Jenkins job:
+
+Pipeline → Pipeline script from SCM
+SCM → Git
+Repo URL → paste your repo
+Branch → main
+Script Path → Jenkinsfile
+
+Save ✅
+
+🔹 Step 13: Run Build
+
+👉 Click Build Now
+
+✔ You will see:
+
+Code downloaded
+Maven build runs
+Tests executed
+🔹 Step 14: View Test Reports
+
+After build:
+
+Click build number
+Click Test Result
+
+✔ Shows:
+
+Total tests
+Passed/Failed
+Time
+🔴 Step 15: Test Failure (IMPORTANT FOR VIVA)
+
+Change:
+
+assertEquals(100, calculator.add(5,5));
+
+👉 Push again & run
+
+✔ Result:
+
+Build = FAILED ❌
+Red color in Jenkins
+
+
+
+20.
+✅ WHAT TO DO NEXT (After adding code to Git)
+🔹 Step 1: Push Code to GitHub
+
+If not done already:
+
+git init
+git add .
+git commit -m "Initial commit - CI/CD project"
+git branch -M main
+git remote add origin <your-github-repo-link>
+git push -u origin main
+🔹 Step 2: Open Jenkins & Create Job
+Open Jenkins → http://localhost:8080
+Click New Item
+Enter name: CI-CD-Pipeline
+Select:
+👉 Pipeline (NOT freestyle if you're using Jenkinsfile)
+Click OK
+🔹 Step 3: Configure Jenkins Pipeline
+In Jenkins job:
+Scroll to Pipeline
+Choose:
+👉 Pipeline script from SCM
+Select:
+SCM → Git
+Repository URL → paste your GitHub link
+Branch → main
+Script Path:
+Jenkinsfile
+Click Save
+🔹 Step 4: Configure Tools in Jenkins (IMPORTANT ⚠️)
+
+Go to:
+👉 Manage Jenkins → Global Tool Configuration
+
+Add:
+✔ JDK
+Name: myjdk
+Path: your JDK path (example: C:\Program Files\Java\jdk-17)
+✔ Maven
+Name: mymaven
+Install automatically OR give path
+🔹 Step 5: Install Required Jenkins Plugins
+
+Go to:
+👉 Manage Jenkins → Plugin Manager
+
+Install:
+
+Pipeline
+Git
+Maven Integration
+Docker Pipeline
+🔹 Step 6: Ensure Docker is Running
+
+Check:
+
+docker --version
+docker ps
+
+If not running → start Docker Desktop
+
+🔹 Step 7: Add Dockerfile (VERY IMPORTANT ⚠️)
+
+Your project must contain Dockerfile
+
+Example:
+
+FROM tomcat:9
+COPY target/*.war /usr/local/tomcat/webapps/
+EXPOSE 8087
+🔹 Step 8: Run Pipeline 🚀
+Go to Jenkins Job
+Click:
+👉 Build Now
+🔹 Step 9: Monitor Build
+
+Click build → Console Output
+
+You should see:
+
+Clone ✔
+Maven build ✔
+Docker build ✔
+Container run ✔
+🔹 Step 10: Verify Deployment
+Option 1: Check container
+docker ps
+Option 2: Open browser
+
+👉 http://localhost:8087
+
+You should see:
+
+Welcome to CI/CD Pipeline Demo
+
+Click link → shows:
+
+Deployment Successful!
+🔥 COMMON ERRORS (VERY IMPORTANT)
+❌ Maven not found
+
+➡ Fix: Configure mymaven properly
+
+❌ JDK error
+
+➡ Fix: Set correct JDK path
+
+❌ Docker build fails
+
+➡ Check:
+
+Dockerfile exists
+target/*.war is generated
+❌ Port not opening
+
+➡ Check:
+
+docker logs sample-webapp-container
+
+
